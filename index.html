@@ -62,15 +62,18 @@ footer.player{position:fixed;left:0;right:0;bottom:0;background:#17191d;border-t
 </header>
 <main>
 <div class="tabs">
-<button id="tabD" class="on">Descarcă</button>
+<button data-src="all" class="on">Toate sursele</button>
+<button data-src="jamendo">Jamendo</button>
+<button data-src="ia">Internet Archive</button>
+<button data-src="wiki">Wikimedia</button>
 <button id="tabB">Biblioteca mea (<span id="cnt">0</span>)</button>
 </div>
 
 <section id="secD">
+<p class="sub" id="srcInfo"></p>
 <div class="chips" id="genres"></div>
 <div class="row">
 <input id="q" placeholder="Sau caută: artist, gen, stare (ex. chill, piano, guitar)">
-<select id="srcSel" aria-label="Sursa"><option value="all">Toate sursele</option><option value="ov">Jamendo (prin Openverse)</option><option value="ia">Internet Archive</option></select>
 <select id="num"><option value="10">10 piese</option><option value="25" selected>25 piese</option><option value="50">50 piese</option></select>
 <button class="pri" id="auto">Descarcă automat</button>
 <button id="find">Doar caută</button>
@@ -116,7 +119,8 @@ footer.player{position:fixed;left:0;right:0;bottom:0;background:#17191d;border-t
 const GENRES=[["Rock","rock"],["Pop","pop"],["Electronic","electronic"],["Hip-hop","hip hop"],["Jazz","jazz"],["Clasică","classical"],["Ambient","ambient"],["Lo-fi / Chill","chill"],["Folk","folk"],["Metal","metal"],["Reggae","reggae"],["Blues","blues"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let genre=GENRES[0][1],results=[],lib=[],queue=[],qi=-1,shuffle=false,repeat=false,curUrl=null;
+const SRC={all:"Caută în Jamendo și Internet Archive deodată.",jamendo:"Jamendo: muzică nouă de la artiști independenți, calitate bună. Cea mai bună sursă pentru pop, rock, electronic, hip-hop.",ia:"Internet Archive: albume de la case de discuri independente (netlabels) și înregistrări vechi.",wiki:"Wikimedia Commons: mai ales muzică clasică și înregistrări istorice (domeniu public). Merge bine cu „Clasică” sau căutări ca piano, Mozart, Bach."};
+let src="all",genre=GENRES[0][1],results=[],lib=[],queue=[],qi=-1,shuffle=false,repeat=false,curUrl=null;
 
 /* ---------- IndexedDB ---------- */
 let dbp=new Promise((ok,ko)=>{try{const r=indexedDB.open("muzica-libera",1);r.onupgradeneeded=()=>r.result.createObjectStore("t",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
@@ -126,15 +130,15 @@ const dbPut=o=>tx("readwrite",s=>s.put(o));
 const dbDel=id=>tx("readwrite",s=>s.delete(id));
 
 /* ---------- Openverse (Jamendo, Wikimedia) ---------- */
-async function searchOV(term,n){
+async function searchOV(term,n,source){
   const out=[];const seen=new Set();
   for(let page=1;out.length<n&&page<=5;page++){
-    const u="https://api.openverse.org/v1/audio/?q="+encodeURIComponent(term)+"&category=music&page_size=20&page="+page;
+    const u="https://api.openverse.org/v1/audio/?q="+encodeURIComponent(term)+(source==="wikimedia_audio"?"&source=wikimedia_audio":"&category=music&source=jamendo")+"&page_size=20&page="+page;
     let j;try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)break;j=await r.json()}catch(e){break}
     for(const x of j.results||[]){
       if(out.length>=n)break;
-      if(!x.url||seen.has(x.id)||(x.duration&&x.duration<60000))continue;seen.add(x.id);
-      out.push({id:"ov/"+x.id,title:x.title||"Fără titlu",artist:x.creator||"Necunoscut",album:"",lic:x.license_url||"",
+      if(!x.url||seen.has(x.id)||x.category==="pronunciation"||!x.duration||x.duration<(source==="wikimedia_audio"?90000:60000))continue;seen.add(x.id);
+      out.push({id:"ov/"+x.id,title:(x.title||"Fără titlu").replace(/<[^>]*>/g,"").trim(),artist:x.creator||"Necunoscut",album:"",lic:x.license_url||"",
         src:x.foreign_landing_url||"",url:x.url,genre:term,via:x.source==="jamendo"?"Jamendo":x.source==="wikimedia_audio"?"Wikimedia":x.source});
     }
     setStatus(`Găsite ${out.length} piese...`);
@@ -204,10 +208,11 @@ const term=()=>$("q").value.trim()||genre;
 
 async function doSearch(){
   setStatus("Caut piese libere pentru „"+term()+"”...");results=[];renderRes();
-  try{const n=+$("num").value,src=$("srcSel").value;
-    if(src==="ov")results=await searchOV(term(),n);
+  try{const n=+$("num").value;
+    if(src==="jamendo")results=await searchOV(term(),n,"jamendo");
+    else if(src==="wiki")results=await searchOV(term(),n,"wikimedia_audio");
     else if(src==="ia")results=await searchIA(term(),n);
-    else{let a=[];try{a=await searchOV(term(),Math.ceil(n*0.6))}catch(e){}
+    else{let a=[];try{a=await searchOV(term(),Math.ceil(n*0.6),"jamendo")}catch(e){}
       let b=[];try{b=await searchIA(term(),n-a.length)}catch(e){}
       results=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])results.push(a[i]);if(b[i])results.push(b[i])}}renderRes();setStatus(results.length?`${results.length} piese găsite.`:"N-am găsit nimic. Încearcă alt cuvânt (în engleză merge mai bine).");}
   catch(e){setStatus("Nu pot ajunge la sursele de muzică. Verifică internetul și deschide fișierul direct în Chrome/Edge.")}
@@ -244,8 +249,10 @@ $("file").onchange=async e=>{
   }
   e.target.value="";renderLib();
 };
-const sw=t=>{["D","B"].forEach(k=>{$("tab"+k).classList.toggle("on",k===t);$("sec"+k).hidden=k!==t})};
-$("tabD").onclick=()=>sw("D");$("tabB").onclick=()=>{sw("B");renderLib()};
+const tabs=[...document.querySelectorAll(".tabs button")];
+function sw(b){tabs.forEach(x=>x.classList.toggle("on",x===b));const lib=b.id==="tabB";$("secD").hidden=lib;$("secB").hidden=!lib;
+  if(lib)renderLib();else{src=b.dataset.src;$("srcInfo").textContent=SRC[src];if(src==="wiki")document.querySelector('[data-g="classical"]').click();if(results.length){results=[];renderRes();setStatus("")}}}
+tabs.forEach(b=>b.onclick=()=>sw(b));$("srcInfo").textContent=SRC.all;
 
 /* ---------- Player ---------- */
 const au=$("au");
