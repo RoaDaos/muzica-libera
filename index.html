@@ -75,6 +75,8 @@ footer.player{background:#070814ee;backdrop-filter:blur(8px);border-top:0}
 footer.player::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rgb);background-size:200% 100%;box-shadow:0 0 20px #ff3df0aa,0 0 40px #18d4ff55;animation:flow 6s linear infinite}
 @keyframes flow{to{background-position:200% 0}}
 #seek{accent-color:#ff3df0}
+.vol{display:flex;align-items:center;gap:4px}#vol{width:110px;accent-color:#18d4ff;min-height:20px;padding:0;border:0;background:none}#mute{padding:8px 10px}.ctl{flex-wrap:wrap;align-items:center}
+@media(max-width:700px){#vol{width:80px}}
 .ctl button.on{color:#2bff6a;border-color:#2bff6a}
 a{color:#18d4ff}
 </style>
@@ -145,6 +147,7 @@ a{color:#18d4ff}
 <button id="pp" class="pri" title="Play/Pauză">▶</button>
 <button id="next" title="Înainte">⏭</button>
 <button id="rep" title="Repetă">Repeat</button>
+<span class="vol"><button id="mute" title="Fără sunet / cu sunet" aria-label="Fără sunet"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path id="w1" d="M16 9a4 4 0 0 1 0 6"/><path id="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path id="mx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volum"></span>
 </div>
 </div>
 </footer>
@@ -375,6 +378,11 @@ for(const el of [A1,A2]){
   el.ontimeupdate=()=>{if(el===au&&isFinite(au.duration)&&au.duration)$("seek").value=au.currentTime/au.duration*1000};
 }
 $("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+{let v=80;try{v=+(localStorage.getItem("vol")??80)}catch(e){}
+ let muted=false;
+ const apply=()=>{for(const el of [A1,A2]){el.volume=v/100;el.muted=muted||v===0}$("vol").value=v;const q=muted||v===0;$("mx").hidden=!q;$("w1").style.display=q?"none":"";$("w2").style.display=q||v<50?"none":""};
+ $("vol").oninput=e=>{v=+e.target.value;muted=false;try{localStorage.setItem("vol",v)}catch(e){}apply()};
+ $("mute").onclick=()=>{muted=!muted;apply()};apply();}
 $("shuf").onclick=()=>{shuffle=!shuffle;$("shuf").classList.toggle("on",shuffle)};
 $("rep").onclick=()=>{repeat=!repeat;$("rep").classList.toggle("on",repeat)};
 
