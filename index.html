@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png?v=3">
 <meta name="theme-color" content="#05060c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave&family=Sedgwick+Ave+Display&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#05060c;--panel:#0e1020;--line:#20243d;--ink:#f2f3ff;--dim:#9aa0c3;--acc:#ff3df0;--ok:#2bff6a;
 --rgb:linear-gradient(90deg,#2b5bff,#18d4ff,#a24cff,#ff3df0,#ff2d3d,#ffd23f,#2bff6a)}
@@ -81,32 +81,41 @@ footer.player::before{content:"";position:absolute;left:0;right:0;top:0;height:3
 @media(max-width:700px){#vol{width:80px}}
 .ctl button.on{color:#2bff6a;border-color:#2bff6a}
 a{color:#18d4ff}
+/* graffiti peste tot */
+body,button,input,select{font-family:"Sedgwick Ave","Permanent Marker",cursive;letter-spacing:.02em}
+body{font-size:18px}
+.tabs button,.pri,#rTag .grp span,.ctl button{font-family:"Sedgwick Ave Display","Sedgwick Ave",cursive;letter-spacing:.04em}
+.tabs button{font-size:18px}.pri{font-size:18px}
+.nm{font-size:17px}.ar{font-size:15px}.note,.sub{font-size:16px}
+.langs{float:right;display:flex;gap:4px;margin-top:8px}.langs button{min-height:36px;padding:4px 10px;font-size:15px}
+.langs button.on{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--rgb) border-box;color:#fff}
 </style>
 </head>
 <body>
 <canvas id="viz" aria-hidden="true"></canvas>
 <header>
+<div class="langs" id="langs"><button data-l="ro">RO</button><button data-l="en">EN</button><button data-l="de">DE</button></div>
 <h1>Ritmo</h1>
-<p class="sub">Descarcă automat muzică legală (Creative Commons și domeniu public) din Jamendo, Wikimedia și Internet Archive, direct în biblioteca ta.</p>
+<p class="sub" data-i="sub">Descarcă automat muzică legală (Creative Commons și domeniu public) din Jamendo, Wikimedia și Internet Archive, direct în biblioteca ta.</p>
 </header>
 <main>
 <div class="tabs">
-<button data-src="all" class="on">Toate sursele</button>
+<button data-src="all" class="on" data-i="t_all">Toate sursele</button>
 <button data-src="jamendo">Jamendo</button>
 <button data-src="ia">Internet Archive</button>
 <button data-src="wiki">Wikimedia</button>
-<button id="tabR">Radio live</button>
-<button id="tabB">Biblioteca mea (<span id="cnt">0</span>)</button>
+<button id="tabR" data-i="t_radio">Radio live</button>
+<button id="tabB"><span data-i="t_lib">Biblioteca mea</span> (<span id="cnt">0</span>)</button>
 </div>
 
 <section id="secD">
 <p class="sub" id="srcInfo"></p>
 <div class="chips" id="genres"></div>
 <div class="row">
-<input id="q" placeholder="Sau caută: artist, gen, stare (ex. chill, piano, guitar)">
-<select id="num"><option value="10">10 piese</option><option value="25" selected>25 piese</option><option value="50">50 piese</option></select>
-<button class="pri" id="auto">Descarcă automat</button>
-<button id="find">Doar caută</button>
+<input id="q" data-ip="q_ph" placeholder="Sau caută: artist, gen, stare (ex. chill, piano, guitar)">
+<select id="num"><option value="10" data-i="songs" data-n="10">10 piese</option><option value="25" selected data-i="songs" data-n="25">25 piese</option><option value="50" data-i="songs" data-n="50">50 piese</option></select>
+<button class="pri" id="auto" data-i="auto">Descarcă automat</button>
+<button id="find" data-i="find">Doar caută</button>
 </div>
 <div class="status" id="st"></div>
 <div class="bar" id="bar"><i></i></div>
@@ -114,42 +123,42 @@ a{color:#18d4ff}
 </section>
 
 <section id="secR" hidden>
-<p class="sub">Radio live: hiturile pe care le știi, gratis și legal. Se ascultă live, nu se descarcă. Apasă ☆ ca să pui un post la favorite.</p>
+<p class="sub" data-i="r_info">Radio live: hiturile pe care le știi, gratis și legal. Se ascultă live, nu se descarcă. Apasă ☆ ca să pui un post la favorite.</p>
 <div class="chips" id="rCountry"></div>
 <div id="rTag"></div>
-<div class="row"><input id="rq" placeholder="Caută post după nume (ex. Kiss, Europa FM, Ö3)"><button id="rFind">Caută</button></div>
+<div class="row"><input id="rq" data-ip="rq_ph" placeholder="Caută post după nume (ex. Kiss, Europa FM, Ö3)"><button id="rFind" data-i="search">Caută</button></div>
 <div class="status" id="rst"></div>
-<h3 id="favH" hidden>Favorite</h3><ul id="rFav"></ul>
-<h3 id="allH">Posturi</h3><ul id="rList"></ul>
+<h3 id="favH" hidden data-i="favs">Favorite</h3><ul id="rFav"></ul>
+<h3 id="allH" data-i="stations">Posturi</h3><ul id="rList"></ul>
 </section>
 
 <section id="secB" hidden>
 <div class="row">
-<input id="filt" placeholder="Caută în bibliotecă">
-<label><button id="imp" type="button">Importă fișierele mele</button></label>
+<input id="filt" data-ip="filt_ph" placeholder="Caută în bibliotecă">
+<label><button id="imp" type="button" data-i="imp">Importă fișierele mele</button></label>
 <input type="file" id="file" accept="audio/*" multiple hidden>
-<button id="playAll">Ascultă tot</button>
+<button id="playAll" data-i="playall">Ascultă tot</button>
 </div>
 <ul id="lib"></ul>
 </section>
 
-<p class="note">Toate piesele vin din surse cu licență liberă: Jamendo și Wikimedia (prin Openverse) și Internet Archive. La fiecare piesă ai link spre sursă și licență: dacă o folosești public (video, local), menționează artistul.</p>
+<p class="note" data-i="note">Toate piesele vin din surse cu licență liberă: Jamendo și Wikimedia (prin Openverse) și Internet Archive. La fiecare piesă ai link spre sursă și licență: dacă o folosești public (video, local), menționează artistul.</p>
 </main>
 
 <footer class="player">
 <div class="pin">
 <div>
-<div class="nm" id="nowT">Nimic pornit</div>
+<div class="nm" id="nowT"></div>
 <div class="ar" id="nowA"></div>
 <input type="range" id="seek" min="0" max="1000" value="0">
 </div>
 <div class="ctl">
-<button id="shuf" title="Amestecă">Shuffle</button>
+<button id="shuf" data-it="shuffle" data-i="shuffle" title="Amestecă">Amestecă</button>
 <button id="prev" title="Înapoi">⏮</button>
 <button id="pp" class="pri" title="Play/Pauză">▶</button>
 <button id="next" title="Înainte">⏭</button>
-<button id="rep" title="Repetă">Repeat</button>
-<span class="vol"><button id="mute" title="Fără sunet / cu sunet" aria-label="Fără sunet"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path id="w1" d="M16 9a4 4 0 0 1 0 6"/><path id="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path id="mx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volum"></span>
+<button id="rep" data-it="repeat" data-i="repeat" title="Repetă">Repetă</button>
+<span class="vol"><button id="mute" data-it="mute" title="Fără sunet / cu sunet" aria-label="Fără sunet"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path id="w1" d="M16 9a4 4 0 0 1 0 6"/><path id="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path id="mx" d="M16 9l5 6M21 9l-5 6" hidden/></svg></button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volum" data-it="vol"></span>
 </div>
 </div>
 </footer>
@@ -158,9 +167,12 @@ a{color:#18d4ff}
 <script>
 {
 const GENRES=[["Rock","rock"],["Pop","pop"],["Electronic","electronic"],["Hip-hop","hip hop"],["Jazz","jazz"],["Clasică","classical"],["Ambient","ambient"],["Lo-fi / Chill","chill"],["Folk","folk"],["Metal","metal"],["Reggae","reggae"],["Blues","blues"]];
+const L={"ro": {"sub": "Descarcă automat muzică legală (Creative Commons și domeniu public) din Jamendo, Wikimedia și Internet Archive, direct în biblioteca ta.", "t_all": "Toate sursele", "t_radio": "Radio live", "t_lib": "Biblioteca mea", "q_ph": "Sau caută: artist, gen, stare (ex. chill, piano, guitar)", "songs": "{0} piese", "auto": "Descarcă automat", "find": "Doar caută", "r_info": "Radio live: hiturile pe care le știi, gratis și legal. Se ascultă live, nu se descarcă. Apasă ☆ ca să pui un post la favorite.", "rq_ph": "Caută post după nume (ex. Kiss, Europa FM, Ö3)", "search": "Caută", "favs": "Favorite", "stations": "Posturi", "filt_ph": "Caută în bibliotecă", "imp": "Importă fișierele mele", "playall": "Ascultă tot", "note": "Toate piesele vin din surse cu licență liberă: Jamendo și Wikimedia (prin Openverse) și Internet Archive. La fiecare piesă ai link spre sursă și licență: dacă o folosești public (video, local), menționează artistul.", "nothing": "Nimic pornit", "shuffle": "Amestecă", "repeat": "Repetă", "vol": "Volum", "mute": "Fără sunet / cu sunet", "src_all": "Caută în Jamendo și Internet Archive deodată.", "src_jamendo": "Jamendo: muzică nouă de la artiști independenți, calitate bună. Cea mai bună sursă pentru pop, rock, electronic, hip-hop.", "src_ia": "Internet Archive: albume de la case de discuri independente (netlabels) și înregistrări vechi.", "src_wiki": "Wikimedia Commons: mai ales muzică clasică și înregistrări istorice (domeniu public). Merge bine cu „Clasică” sau căutări ca piano, Mozart, Bach.", "found_n": "Găsite {0} piese...", "notitle": "Fără titlu", "unknown": "Necunoscut", "lic_free": "licență liberă", "lic_pd": "domeniu public", "listen": "Ascultă", "yourfile": "fișierul tău", "inlib": "✓ În bibliotecă", "download": "Descarcă", "del": "Șterge", "libempty": "Biblioteca e goală. Mergi la o sursă și apasă „Descarcă automat”.", "searching": "Caut piese libere pentru „{0}”...", "found_done": "{0} piese găsite.", "none": "N-am găsit nimic. Încearcă alt cuvânt (în engleză merge mai bine).", "neterr": "Nu pot ajunge la sursele de muzică. Verifică internetul.", "dl_i": "Descarc {0} din {1}: {2}", "done": "Gata! {0} piese salvate offline{1}. Le găsești în „Biblioteca mea”.", "done_on": ", {0} adăugate pentru ascultare online", "dling": "Se descarcă...", "myfiles": "Fișierele mele", "loading_r": "Încarc posturile...", "r_count": "{0} posturi, ordonate după cât de ascultate sunt", "r_none": "Niciun post găsit aici. Încearcă „Toată lumea” sau alt stil.", "r_few": ". Puține posturi în țara asta pe stilul ăsta: apasă „Toată lumea” pentru mai multe.", "r_err": "Nu pot încărca lista de radiouri acum. Verifică internetul.", "more": "Arată mai multe ({0} rămase)", "r_dead": "Postul „{0}” nu merge acum. Încearcă altul.", "dead": "Nu merge acum", "skip": "Piesa asta nu merge, trec la următoarea.", "nodb": "Browserul nu permite bibliotecă salvată. Încearcă Chrome sau Edge.", "live": "Radio live", "c_RO": "România", "c_AT": "Austria", "c_DE": "Germania", "c_IT": "Italia", "c_": "Toată lumea", "g_classical": "Clasică", "G_hits": "Hituri", "G_trad": "Tradițional", "G_dance": "Dance & Electronic", "G_rock": "Rock & Metal", "G_urban": "Urban", "G_retro": "Retro", "G_relax": "Relax", "G_world": "Din lume", "G_other": "Altele", "s_top": "Cele mai ascultate", "s_pop": "Hituri / Pop", "s_ro": "Muzică românească", "s_party": "Petrecere", "s_manele": "Manele", "s_pop2": "Populară", "s_balkan": "Balkan", "s_rockc": "Rock clasic", "s_hh": "Hip-hop & Rap", "s_80": "Anii '80", "s_90": "Anii '90", "s_00": "Anii 2000", "s_chill": "Chill & Lounge", "s_rom": "Romantic", "s_cl": "Clasică", "s_xmas": "Crăciun", "s_kids": "Copii", "s_latin": "Latino"}, "en": {"sub": "Automatically download legal music (Creative Commons and public domain) from Jamendo, Wikimedia and Internet Archive, straight into your library.", "t_all": "All sources", "t_radio": "Live radio", "t_lib": "My library", "q_ph": "Or search: artist, genre, mood (e.g. chill, piano, guitar)", "songs": "{0} songs", "auto": "Auto download", "find": "Search only", "r_info": "Live radio: the hits you know, free and legal. Listen live, no downloads. Tap ☆ to add a station to favorites.", "rq_ph": "Search station by name (e.g. Kiss, Europa FM, Ö3)", "search": "Search", "favs": "Favorites", "stations": "Stations", "filt_ph": "Search library", "imp": "Import my files", "playall": "Play all", "note": "All songs come from freely licensed sources: Jamendo and Wikimedia (via Openverse) and Internet Archive. Each song links to its source and license: if you use it publicly (video, venue), credit the artist.", "nothing": "Nothing playing", "shuffle": "Shuffle", "repeat": "Repeat", "vol": "Volume", "mute": "Mute / unmute", "src_all": "Searches Jamendo and Internet Archive at once.", "src_jamendo": "Jamendo: new music from independent artists, good quality. Best source for pop, rock, electronic, hip-hop.", "src_ia": "Internet Archive: albums from independent netlabels and old recordings.", "src_wiki": "Wikimedia Commons: mostly classical music and historic recordings (public domain). Works best with “Classical” or searches like piano, Mozart, Bach.", "found_n": "Found {0} songs...", "notitle": "Untitled", "unknown": "Unknown", "lic_free": "free license", "lic_pd": "public domain", "listen": "Play", "yourfile": "your file", "inlib": "✓ In library", "download": "Download", "del": "Delete", "libempty": "Your library is empty. Open a source and tap “Auto download”.", "searching": "Searching free songs for “{0}”...", "found_done": "{0} songs found.", "none": "Nothing found. Try another word.", "neterr": "Can't reach the music sources. Check your internet.", "dl_i": "Downloading {0} of {1}: {2}", "done": "Done! {0} songs saved offline{1}. Find them in “My library”.", "done_on": ", {0} added for online listening", "dling": "Downloading...", "myfiles": "My files", "loading_r": "Loading stations...", "r_count": "{0} stations, sorted by popularity", "r_none": "No stations here. Try “Worldwide” or another style.", "r_few": ". Few stations in this country for this style: tap “Worldwide” for more.", "r_err": "Can't load the radio list right now. Check your internet.", "more": "Show more ({0} left)", "r_dead": "Station “{0}” isn't working right now. Try another.", "dead": "Not working now", "skip": "This song won't play, skipping to the next.", "nodb": "This browser can't keep a saved library. Try Chrome or Edge.", "live": "Live radio", "c_RO": "Romania", "c_AT": "Austria", "c_DE": "Germany", "c_IT": "Italy", "c_": "Worldwide", "g_classical": "Classical", "G_hits": "Hits", "G_trad": "Traditional", "G_dance": "Dance & Electronic", "G_rock": "Rock & Metal", "G_urban": "Urban", "G_retro": "Retro", "G_relax": "Chill", "G_world": "World", "G_other": "Other", "s_top": "Most popular", "s_pop": "Hits / Pop", "s_ro": "Romanian music", "s_party": "Party", "s_manele": "Manele", "s_pop2": "Folk (Romanian)", "s_balkan": "Balkan", "s_rockc": "Classic rock", "s_hh": "Hip-hop & Rap", "s_80": "80s", "s_90": "90s", "s_00": "2000s", "s_chill": "Chill & Lounge", "s_rom": "Romantic", "s_cl": "Classical", "s_xmas": "Christmas", "s_kids": "Kids", "s_latin": "Latin"}, "de": {"sub": "Lade automatisch legale Musik (Creative Commons und gemeinfrei) von Jamendo, Wikimedia und Internet Archive direkt in deine Bibliothek.", "t_all": "Alle Quellen", "t_radio": "Live-Radio", "t_lib": "Meine Bibliothek", "q_ph": "Oder suche: Künstler, Genre, Stimmung (z. B. chill, piano, guitar)", "songs": "{0} Songs", "auto": "Automatisch laden", "find": "Nur suchen", "r_info": "Live-Radio: die Hits, die du kennst, gratis und legal. Nur live hören, kein Download. Tippe ☆ für Favoriten.", "rq_ph": "Sender nach Name suchen (z. B. Kiss, Europa FM, Ö3)", "search": "Suchen", "favs": "Favoriten", "stations": "Sender", "filt_ph": "In Bibliothek suchen", "imp": "Meine Dateien importieren", "playall": "Alles abspielen", "note": "Alle Songs stammen aus frei lizenzierten Quellen: Jamendo und Wikimedia (über Openverse) und Internet Archive. Jeder Song verlinkt Quelle und Lizenz: bei öffentlicher Nutzung (Video, Lokal) den Künstler nennen.", "nothing": "Nichts läuft", "shuffle": "Zufall", "repeat": "Wiederholen", "vol": "Lautstärke", "mute": "Stumm / Ton an", "src_all": "Sucht in Jamendo und Internet Archive gleichzeitig.", "src_jamendo": "Jamendo: neue Musik unabhängiger Künstler, gute Qualität. Beste Quelle für Pop, Rock, Electronic, Hip-Hop.", "src_ia": "Internet Archive: Alben unabhängiger Netlabels und alte Aufnahmen.", "src_wiki": "Wikimedia Commons: vor allem Klassik und historische Aufnahmen (gemeinfrei). Am besten mit „Klassik“ oder Suchen wie Piano, Mozart, Bach.", "found_n": "{0} Songs gefunden...", "notitle": "Ohne Titel", "unknown": "Unbekannt", "lic_free": "freie Lizenz", "lic_pd": "gemeinfrei", "listen": "Abspielen", "yourfile": "deine Datei", "inlib": "✓ In Bibliothek", "download": "Laden", "del": "Löschen", "libempty": "Die Bibliothek ist leer. Öffne eine Quelle und tippe „Automatisch laden“.", "searching": "Suche freie Songs für „{0}“...", "found_done": "{0} Songs gefunden.", "none": "Nichts gefunden. Versuche ein anderes Wort (auf Englisch klappt es besser).", "neterr": "Musikquellen nicht erreichbar. Prüfe das Internet.", "dl_i": "Lade {0} von {1}: {2}", "done": "Fertig! {0} Songs offline gespeichert{1}. Du findest sie in „Meine Bibliothek“.", "done_on": ", {0} zum Online-Hören hinzugefügt", "dling": "Lädt...", "myfiles": "Meine Dateien", "loading_r": "Lade Sender...", "r_count": "{0} Sender, nach Beliebtheit sortiert", "r_none": "Keine Sender gefunden. Versuche „Weltweit“ oder einen anderen Stil.", "r_few": ". Wenige Sender in diesem Land für diesen Stil: tippe „Weltweit“ für mehr.", "r_err": "Senderliste kann gerade nicht geladen werden. Prüfe das Internet.", "more": "Mehr anzeigen ({0} übrig)", "r_dead": "Sender „{0}“ geht gerade nicht. Versuche einen anderen.", "dead": "Geht gerade nicht", "skip": "Dieser Song geht nicht, nächster wird gespielt.", "nodb": "Dieser Browser kann keine Bibliothek speichern. Versuche Chrome oder Edge.", "live": "Live-Radio", "c_RO": "Rumänien", "c_AT": "Österreich", "c_DE": "Deutschland", "c_IT": "Italien", "c_": "Weltweit", "g_classical": "Klassik", "G_hits": "Hits", "G_trad": "Traditionell", "G_dance": "Dance & Electronic", "G_rock": "Rock & Metal", "G_urban": "Urban", "G_retro": "Retro", "G_relax": "Entspannung", "G_world": "Weltmusik", "G_other": "Sonstiges", "s_top": "Am beliebtesten", "s_pop": "Hits / Pop", "s_ro": "Rumänische Musik", "s_party": "Party", "s_manele": "Manele", "s_pop2": "Volksmusik", "s_balkan": "Balkan", "s_rockc": "Classic Rock", "s_hh": "Hip-Hop & Rap", "s_80": "80er", "s_90": "90er", "s_00": "2000er", "s_chill": "Chill & Lounge", "s_rom": "Romantisch", "s_cl": "Klassik", "s_xmas": "Weihnachten", "s_kids": "Kinder", "s_latin": "Latin"}};
+const tr=(...a)=>t(...a);let lang="ro";try{lang=localStorage.getItem("lang")||(/^de/.test(navigator.language)?"de":/^ro/.test(navigator.language)?"ro":"ro")}catch(e){}
+const t=(k,...a)=>(L[lang][k]??L.ro[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]??"");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const SRC={all:"Caută în Jamendo și Internet Archive deodată.",jamendo:"Jamendo: muzică nouă de la artiști independenți, calitate bună. Cea mai bună sursă pentru pop, rock, electronic, hip-hop.",ia:"Internet Archive: albume de la case de discuri independente (netlabels) și înregistrări vechi.",wiki:"Wikimedia Commons: mai ales muzică clasică și înregistrări istorice (domeniu public). Merge bine cu „Clasică” sau căutări ca piano, Mozart, Bach."};
+
 let src="all",genre=GENRES[0][1],results=[],lib=[],queue=[],qi=-1,shuffle=false,repeat=false,curUrl=null;
 
 /* ---------- IndexedDB ---------- */
@@ -179,10 +191,10 @@ async function searchOV(term,n,source){
     for(const x of j.results||[]){
       if(out.length>=n)break;
       if(!x.url||seen.has(x.id)||x.category==="pronunciation"||/spoken|wikipedia|^en-|^ll-q|article|pronunciation|lecture|podcast|interview|speech/i.test(x.title||"")||!x.duration||x.duration<(source==="wikimedia_audio"?90000:60000))continue;seen.add(x.id);
-      out.push({id:"ov/"+x.id,title:(x.title||"Fără titlu").replace(/<[^>]*>/g,"").trim(),artist:x.creator||"Necunoscut",album:"",lic:x.license_url||"",
+      out.push({id:"ov/"+x.id,title:(x.title||tr("notitle")).replace(/<[^>]*>/g,"").trim(),artist:x.creator||tr("unknown"),album:"",lic:x.license_url||"",
         src:x.foreign_landing_url||"",url:x.url,genre:term,via:x.source==="jamendo"?"Jamendo":x.source==="wikimedia_audio"?"Wikimedia":x.source});
     }
-    setStatus(`Găsite ${out.length} piese...`);
+    setStatus(tr("found_n",out.length));
     if(!j.results||j.results.length<20)break;
   }
   return out;
@@ -207,13 +219,13 @@ async function searchIA(term,n){
       for(const f of files){
         if(out.length>=n)break;
         out.push({id:it.identifier+"/"+f.name,title:f.title||f.name.replace(/\.mp3$/i,"").replace(/_/g," "),
-          artist:f.creator||f.artist||[].concat(it.creator||m.metadata?.creator||"Necunoscut")[0],
+          artist:f.creator||f.artist||[].concat(it.creator||m.metadata?.creator||tr("unknown"))[0],
           album:it.title||"",lic:[].concat(it.licenseurl||m.metadata?.licenseurl||"")[0],
           src:"https://archive.org/details/"+it.identifier,
           via:"Internet Archive",url:"https://archive.org/download/"+encodeURIComponent(it.identifier)+"/"+f.name.split("/").map(encodeURIComponent).join("/"),genre:term});
       }
     }catch(e){}
-    setStatus(`Găsite ${out.length} piese...`);
+    setStatus(tr("found_n",out.length));
   }
   return out;
 }
@@ -228,35 +240,35 @@ async function download(t){
 /* ---------- UI ---------- */
 function setStatus(s){$("st").textContent=s}
 function prog(p){const b=$("bar");b.style.display=p==null?"none":"block";b.firstElementChild.style.width=(p||0)+"%"}
-const licName=u=>!u?"licență liberă":/publicdomain|zero/.test(u)?"domeniu public":"CC "+((u.match(/licenses\/([a-z-]+)/)||[])[1]||"").toUpperCase();
+const licName=u=>!u?tr("lic_free"):/publicdomain|zero/.test(u)?tr("lic_pd"):"CC "+((u.match(/licenses\/([a-z-]+)/)||[])[1]||"").toUpperCase();
 function rowHTML(t,i,where){
   const inLib=lib.some(x=>x.id===t.id);
   return `<li class="t${curUrl&&queue[qi]?.id===t.id?" playing":""}">
-  <button class="pl" data-play="${i}" data-w="${where}" aria-label="Ascultă">▶</button>
-  <div><div class="nm">${esc(t.title)}${where==="lib"?`<span class="tag ${t.offline?"off":""}">${t.local?"fișierul tău":t.offline?"offline":"online"}</span>`:""}</div>
+  <button class="pl" data-play="${i}" data-w="${where}" aria-label="${tr("listen")}">▶</button>
+  <div><div class="nm">${esc(t.title)}${where==="lib"?`<span class="tag ${t.offline?"off":""}">${t.local?tr("yourfile"):t.offline?"offline":"online"}</span>`:""}</div>
   <div class="ar">${esc(t.artist)}${t.via?" · "+esc(t.via):""}${t.src?` · <a href="${esc(t.src)}" target="_blank" rel="noopener">${esc(licName(t.lic))}</a>`:""}</div></div>
-  <div class="act">${where==="res"?`<button data-dl="${i}">${inLib?"✓ În bibliotecă":"Descarcă"}</button>`:`<button data-del="${i}" aria-label="Șterge">Șterge</button>`}</div></li>`;
+  <div class="act">${where==="res"?`<button data-dl="${i}">${inLib?tr("inlib"):tr("download")}</button>`:`<button data-del="${i}" aria-label="${tr("del")}">${tr("del")}</button>`}</div></li>`;
 }
 function renderRes(){$("res").innerHTML=results.length?results.map((t,i)=>rowHTML(t,i,"res")).join(""):""}
 function libView(){const f=$("filt").value.toLowerCase();return lib.filter(t=>!f||(t.title+" "+t.artist+" "+t.genre).toLowerCase().includes(f)).sort((a,b)=>b.added-a.added)}
 function renderLib(){
   $("cnt").textContent=lib.length;const v=libView();
-  $("lib").innerHTML=v.length?v.map((t,i)=>rowHTML(t,i,"lib")).join(""):`<li class="empty">Biblioteca e goală. Mergi la „Descarcă” și apasă „Descarcă automat”.</li>`;
+  $("lib").innerHTML=v.length?v.map((t,i)=>rowHTML(t,i,"lib")).join(""):`<li class="empty">${tr("libempty")}</li>`;
 }
-$("genres").innerHTML=GENRES.map(([n,v],i)=>`<button data-g="${esc(v)}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
+
 $("genres").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;genre=b.dataset.g;$("q").value="";[...$("genres").children].forEach(x=>x.classList.toggle("on",x===b))};
 const term=()=>$("q").value.trim()||genre;
 
 async function doSearch(){
-  setStatus("Caut piese libere pentru „"+term()+"”...");results=[];renderRes();
+  setStatus(tr("searching",term()));results=[];renderRes();
   try{const n=+$("num").value;
     if(src==="jamendo")results=await searchOV(term(),n,"jamendo");
     else if(src==="wiki")results=await searchOV(term(),n,"wikimedia_audio");
     else if(src==="ia")results=await searchIA(term(),n);
     else{let a=[];try{a=await searchOV(term(),Math.ceil(n*0.6),"jamendo")}catch(e){}
       let b=[];try{b=await searchIA(term(),n-a.length)}catch(e){}
-      results=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])results.push(a[i]);if(b[i])results.push(b[i])}}renderRes();setStatus(results.length?`${results.length} piese găsite.`:"N-am găsit nimic. Încearcă alt cuvânt (în engleză merge mai bine).");}
-  catch(e){setStatus("Nu pot ajunge la sursele de muzică. Verifică internetul și deschide fișierul direct în Chrome/Edge.")}
+      results=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])results.push(a[i]);if(b[i])results.push(b[i])}}renderRes();setStatus(results.length?tr("found_done",results.length):tr("none"));}
+  catch(e){setStatus(tr("neterr"))}
   return results;
 }
 $("find").onclick=doSearch;
@@ -265,14 +277,14 @@ $("auto").onclick=async()=>{
   $("auto").disabled=true;
   const list=await doSearch();let ok=0,on=0;
   for(let i=0;i<list.length;i++){
-    setStatus(`Descarc ${i+1} din ${list.length}: ${list[i].title}`);prog((i/list.length)*100);
+    setStatus(tr("dl_i",i+1,list.length,list[i].title));prog((i/list.length)*100);
     const r=await download(list[i]);if(r==="ok")ok++;else if(r==="online")on++;renderRes();
   }
   prog(null);$("auto").disabled=false;
-  if(list.length)setStatus(`Gata! ${ok} piese salvate offline${on?`, ${on} adăugate pentru ascultare online`:""}. Le găsești în „Biblioteca mea”.`);
+  if(list.length)setStatus(tr("done",ok,on?tr("done_on",on):""));
 };
 $("res").onclick=async e=>{
-  const d=e.target.closest("[data-dl]");if(d){d.disabled=true;d.textContent="Se descarcă...";await download(results[+d.dataset.dl]);renderRes();return}
+  const d=e.target.closest("[data-dl]");if(d){d.disabled=true;d.textContent=tr("dling");await download(results[+d.dataset.dl]);renderRes();return}
   const p=e.target.closest("[data-play]");if(p){queue=results.slice();play(+p.dataset.play)}
 };
 $("lib").onclick=async e=>{
@@ -285,31 +297,31 @@ $("playAll").onclick=()=>{queue=libView();if(queue.length)play(shuffle?Math.floo
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   for(const f of e.target.files){
-    const o={id:"local/"+f.name+"/"+f.size,title:f.name.replace(/\.[^.]+$/,""),artist:"Fișierele mele",genre:"import",blob:f,offline:true,local:true,added:Date.now()};
+    const o={id:"local/"+f.name+"/"+f.size,title:f.name.replace(/\.[^.]+$/,""),artist:tr("myfiles"),genre:"import",blob:f,offline:true,local:true,added:Date.now()};
     if(!lib.some(x=>x.id===o.id)){await dbPut(o);lib.push(o)}
   }
   e.target.value="";renderLib();
 };
 /* ---------- Radio ---------- */
-const COUNTRIES=[["România","RO"],["Austria","AT"],["Germania","DE"],["Italia","IT"],["Toată lumea",""]];
+const COUNTRIES=["RO","AT","DE","IT",""];
 const RGROUPS=[
- ["Hituri",[["Cele mai ascultate",""],["Hituri / Pop","pop|top 40"],["Muzică românească","romanian"],["Petrecere","party"]]],
- ["Tradițional",[["Manele","manele"],["Populară","folk|etno|populara"],["Balkan","balkan"]]],
- ["Dance & Electronic",[["Dance","dance"],["House","house|deep house"],["Techno","techno"],["Trance","trance"],["Electronic","electronic"],["Drum & Bass","drum and bass"]]],
- ["Rock & Metal",[["Rock","rock"],["Rock clasic","classic rock"],["Metal","metal"]]],
- ["Urban",[["Hip-hop & Rap","hip hop|rap"],["R&B & Soul","rnb|soul"]]],
- ["Retro",[["Anii '80","80s"],["Anii '90","90s"],["Anii 2000","2000s"],["Oldies","oldies"],["Disco","disco"]]],
- ["Relax",[["Chill & Lounge","chillout|lounge"],["Ambient","ambient"],["Romantic","romantic|love"],["Jazz","jazz"],["Blues","blues"],["Clasică","classical"],["Instrumental","instrumental"]]],
- ["Din lume",[["Latino","latin"],["Reggae","reggae"],["Country","country"]]],
- ["Altele",[["Crăciun","christmas"],["Copii","children"]]]];
+ ["G_hits",[["s_top",""],["s_pop","pop|top 40"],["s_ro","romanian"],["s_party","party"]]],
+ ["G_trad",[["s_manele","manele"],["s_pop2","folk|etno|populara"],["s_balkan","balkan"]]],
+ ["G_dance",[["Dance","dance"],["House","house|deep house"],["Techno","techno"],["Trance","trance"],["Electronic","electronic"],["Drum & Bass","drum and bass"]]],
+ ["G_rock",[["Rock","rock"],["s_rockc","classic rock"],["Metal","metal"]]],
+ ["G_urban",[["s_hh","hip hop|rap"],["R&B & Soul","rnb|soul"]]],
+ ["G_retro",[["s_80","80s"],["s_90","90s"],["s_00","2000s"],["Oldies","oldies"],["Disco","disco"]]],
+ ["G_relax",[["s_chill","chillout|lounge"],["Ambient","ambient"],["s_rom","romantic|love"],["Jazz","jazz"],["Blues","blues"],["s_cl","classical"],["Instrumental","instrumental"]]],
+ ["G_world",[["s_latin","latin"],["Reggae","reggae"],["Country","country"]]],
+ ["G_other",[["s_xmas","christmas"],["s_kids","children"]]]];
 const HOSTS=["de1.api.radio-browser.info","fi1.api.radio-browser.info","de2.api.radio-browser.info"];
 let rShown=100,rC="RO",rT="",stations=[],favs=[];
 try{favs=JSON.parse(localStorage.getItem("radioFav")||"[]")}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("radioFav",JSON.stringify(favs))}catch(e){}};
 async function rApi(path){for(const h of HOSTS){try{const r=await fetch("https://"+h+path,{signal:AbortSignal.timeout(12000)});if(r.ok)return {h,j:await r.json()}}catch(e){}}throw new Error("radio")}
-const toSt=x=>({id:"radio/"+x.stationuuid,uuid:x.stationuuid,title:x.name.trim(),artist:"Radio live · "+(x.country||"")+(x.tags?" · "+x.tags.split(",").slice(0,3).join(", "):""),url:x.url_resolved,live:true});
+const toSt=x=>({id:"radio/"+x.stationuuid,uuid:x.stationuuid,title:x.name.trim(),artist:tr("live")+" · "+(x.country||"")+(x.tags?" · "+x.tags.split(",").slice(0,3).join(", "):""),url:x.url_resolved,live:true});
 async function loadRadio(){
-  $("rst").textContent="Încarc posturile...";$("rList").innerHTML="";
+  $("rst").textContent=tr("loading_r");$("rList").innerHTML="";
   const q=$("rq").value.trim();
   const p=new URLSearchParams({order:"clickcount",reverse:"true",limit:"1500",hidebroken:"true"});
   if(rC)p.set("countrycode",rC);if(q)p.set("name",q);
@@ -317,20 +329,24 @@ async function loadRadio(){
     const parts=await Promise.all(tags.map(t=>{const pp=new URLSearchParams(p);if(t)pp.set("tag",t);return rApi("/json/stations/search?"+pp).then(r=>r.j).catch(()=>[])}));
     const j=parts.flat().sort((a,b)=>b.clickcount-a.clickcount);
     const seen=new Set();stations=j.filter(x=>/^https:/.test(x.url_resolved||"")&&!seen.has(x.name.trim().toLowerCase())&&seen.add(x.name.trim().toLowerCase())).map(toSt);rShown=100;
-    $("rst").textContent=stations.length?stations.length+" posturi, ordonate după cât de ascultate sunt":"Niciun post găsit aici. Încearcă „Toată lumea” sau alt stil.";
-    if(stations.length&&stations.length<6&&rC)$("rst").textContent+=". Puține posturi în țara asta pe stilul ăsta: apasă „Toată lumea” pentru mai multe.";renderRadio();
-  }catch(e){$("rst").textContent="Nu pot încărca lista de radiouri acum. Verifică internetul."}
+    $("rst").textContent=stations.length?tr("r_count",stations.length):tr("r_none");
+    if(stations.length&&stations.length<6&&rC)$("rst").textContent+=tr("r_few");renderRadio();
+  }catch(e){$("rst").textContent=tr("r_err")}
 }
 function stRow(t,i,w){const f=favs.some(x=>x.id===t.id);const on=queue[qi]?.id===t.id&&!au.paused;
-  return `<li class="t${queue[qi]?.id===t.id?" playing":""}"><button class="pl" data-rp="${i}" data-w="${w}" aria-label="Ascultă">${on?"⏸":"▶"}</button>
+  return `<li class="t${queue[qi]?.id===t.id?" playing":""}"><button class="pl" data-rp="${i}" data-w="${w}" aria-label="${tr("listen")}">${on?"⏸":"▶"}</button>
   <div><div class="nm">${esc(t.title)}</div><div class="ar">${esc(t.artist)}</div></div>
-  <div class="act"><button data-rf="${i}" data-w="${w}" class="${f?"fav":""}" aria-label="Favorite">${f?"★":"☆"}</button></div></li>`}
+  <div class="act"><button data-rf="${i}" data-w="${w}" class="${f?"fav":""}" aria-label="${tr("favs")}">${f?"★":"☆"}</button></div></li>`}
 function renderRadio(){
   $("favH").hidden=!favs.length;$("rFav").innerHTML=favs.map((t,i)=>stRow(t,i,"f")).join("");
-  $("rList").innerHTML=stations.slice(0,rShown).map((t,i)=>stRow(t,i,"s")).join("")+(stations.length>rShown?`<li class="empty"><button id="rMore">Arată mai multe (${stations.length-rShown} rămase)</button></li>`:"");
+  $("rList").innerHTML=stations.slice(0,rShown).map((t,i)=>stRow(t,i,"s")).join("")+(stations.length>rShown?`<li class="empty"><button id="rMore">${tr("more",stations.length-rShown)}</button></li>`:"");
 }
-$("rCountry").innerHTML=COUNTRIES.map(([n,v],i)=>`<button data-c="${v}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
-$("rTag").innerHTML=RGROUPS.map(([g,items],gi)=>`<div class="grp"><span>${esc(g)}</span>${items.map(([n,v],i)=>`<button data-t="${esc(v)}" class="${gi||i?"":"on"}">${esc(n)}</button>`).join("")}</div>`).join("");
+function renderChips(){
+  $("rCountry").innerHTML=COUNTRIES.map(v=>`<button data-c="${v}" class="${v===rC?"on":""}">${esc(tr("c_"+v))}</button>`).join("");
+  $("rTag").innerHTML=RGROUPS.map(([g,items])=>`<div class="grp"><span>${esc(tr(g))}</span>${items.map(([n,v])=>`<button data-t="${esc(v)}" class="${v===rT?"on":""}">${esc(tr(n))}</button>`).join("")}</div>`).join("");
+  $("genres").innerHTML=GENRES.map(([n,v])=>`<button data-g="${esc(v)}" class="${v===genre?"on":""}">${esc(v==="classical"?tr("g_classical"):n)}</button>`).join("");
+}
+
 $("rCountry").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;rC=b.dataset.c;[...$("rCountry").children].forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
 $("rTag").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;rT=b.dataset.t;$("rTag").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
 $("rFind").onclick=loadRadio;$("rq").onkeydown=e=>{if(e.key==="Enter")loadRadio()};
@@ -349,8 +365,18 @@ let radioLoaded=false;
 const tabs=[...document.querySelectorAll(".tabs button")];
 function sw(b){tabs.forEach(x=>x.classList.toggle("on",x===b));const lib=b.id==="tabB",rad=b.id==="tabR";$("secD").hidden=lib||rad;$("secB").hidden=!lib;$("secR").hidden=!rad;
   if(rad){if(!radioLoaded){radioLoaded=true;loadRadio()}renderRadio()}
-  else if(lib)renderLib();else{src=b.dataset.src;$("srcInfo").textContent=SRC[src];if(src==="wiki")document.querySelector('[data-g="classical"]').click();if(results.length){results=[];renderRes();setStatus("")}}}
-tabs.forEach(b=>b.onclick=()=>sw(b));$("srcInfo").textContent=SRC.all;
+  else if(lib)renderLib();else{src=b.dataset.src;$("srcInfo").textContent=tr("src_"+src);if(src==="wiki")document.querySelector('[data-g="classical"]').click();if(results.length){results=[];renderRes();setStatus("")}}}
+tabs.forEach(b=>b.onclick=()=>sw(b));
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=tr(e.dataset.i,e.dataset.n)});
+  document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=tr(e.dataset.ip));
+  document.querySelectorAll("[data-it]").forEach(e=>{e.title=tr(e.dataset.it);e.setAttribute("aria-label",tr(e.dataset.it))});
+  document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  $("srcInfo").textContent=tr("src_"+src);if(!queue.length)$("nowT").textContent=tr("nothing");
+  renderChips();renderRes();renderLib();renderRadio();
+}
+$("langs").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch(e){}applyLang()};
 
 /* ---------- Player ---------- */
 // A1: radio și piese online (fără analiză, ca să nu fie mute). A2: piese descărcate, trecute prin analizor.
@@ -376,7 +402,7 @@ for(const el of [A1,A2]){
   el.onplay=()=>{if(el!==au)return;$("pp").textContent="⏸";renderRadio();vizStart()};
   el.onpause=()=>{if(el!==au)return;$("pp").textContent="▶";renderRadio()};
   el.onended=()=>{if(el!==au)return;repeat?(au.currentTime=0,au.play()):next()};
-  el.onerror=()=>{if(el!==au||!el.getAttribute("src"))return;if(queue[qi]?.live){$("rst").textContent="Postul „"+queue[qi].title+"” nu merge acum. Încearcă altul.";$("nowA").textContent="Nu merge acum";return}setStatus("Piesa asta nu merge, trec la următoarea.");setTimeout(next,800)};
+  el.onerror=()=>{if(el!==au||!el.getAttribute("src"))return;if(queue[qi]?.live){$("rst").textContent=tr("r_dead",queue[qi].title);$("nowA").textContent=tr("dead");return}setStatus(tr("skip"));setTimeout(next,800)};
   el.ontimeupdate=()=>{if(el===au&&isFinite(au.duration)&&au.duration)$("seek").value=au.currentTime/au.duration*1000};
 }
 $("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
@@ -441,7 +467,8 @@ function draw(time=performance.now()/1000){
 function vizStart(){if(still){lv.fill(.3);draw();return}if(!running){running=true;requestAnimationFrame(frame)}}
 draw();
 
-dbAll().then(a=>{lib=a||[];renderLib()}).catch(()=>setStatus("Browserul nu permite bibliotecă salvată. Încearcă Chrome sau Edge."));
+dbAll().then(a=>{lib=a||[];renderLib()}).catch(()=>setStatus(tr("nodb")));
+applyLang();
 }
 </script>
 </body>
