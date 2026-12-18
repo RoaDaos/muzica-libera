@@ -137,7 +137,7 @@ async function searchOV(term,n,source){
     let j;try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)break;j=await r.json()}catch(e){break}
     for(const x of j.results||[]){
       if(out.length>=n)break;
-      if(!x.url||seen.has(x.id)||x.category==="pronunciation"||!x.duration||x.duration<(source==="wikimedia_audio"?90000:60000))continue;seen.add(x.id);
+      if(!x.url||seen.has(x.id)||x.category==="pronunciation"||/spoken|wikipedia|^en-|^ll-q|article|pronunciation|lecture|podcast|interview|speech/i.test(x.title||"")||!x.duration||x.duration<(source==="wikimedia_audio"?90000:60000))continue;seen.add(x.id);
       out.push({id:"ov/"+x.id,title:(x.title||"Fără titlu").replace(/<[^>]*>/g,"").trim(),artist:x.creator||"Necunoscut",album:"",lic:x.license_url||"",
         src:x.foreign_landing_url||"",url:x.url,genre:term,via:x.source==="jamendo"?"Jamendo":x.source==="wikimedia_audio"?"Wikimedia":x.source});
     }
