@@ -58,13 +58,14 @@ h3{font-size:18px;margin:18px 0 4px}.fav{color:var(--acc)}
 
 /* RGB, ca tastatura */
 #viz{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.5}
-@media(max-width:700px){#viz{opacity:.75}footer.player{background:#070814cc}.pin{gap:6px}.ctl button{padding:6px 9px;min-height:40px;font-size:14px}}
+@media(max-width:700px){#rTag .grp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#rTag .grp span{width:auto;flex:none;margin:0 4px 0 0;font-size:12px}#rTag button{flex:none}#viz{opacity:.75}footer.player{background:#070814cc}.pin{gap:6px}.ctl button{padding:6px 9px;min-height:40px;font-size:14px}}
 body{background:radial-gradient(60vw 45vh at 0% 100%,#1636ff55,transparent 70%),radial-gradient(50vw 40vh at 50% 105%,#ff2d6f40,transparent 70%),radial-gradient(55vw 45vh at 100% 90%,#1fff5a3a,transparent 70%),radial-gradient(40vw 30vh at 50% -5%,#8a3cff38,transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
 h1{background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:56px;letter-spacing:-.02em;display:inline-block;filter:drop-shadow(0 0 14px #a24cff88)}
 header::after{content:"";display:block;height:3px;margin-top:14px;border-radius:2px;background:var(--rgb);box-shadow:0 0 18px #a24cff99}
 .pri{background:linear-gradient(90deg,#a24cff,#ff3df0,#ff2d3d);border:0;box-shadow:0 0 16px #ff3df066}
 .tabs button.on{background:var(--panel);color:var(--ink);border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--rgb) border-box;box-shadow:0 0 14px #18d4ff55}
 .chips button.on{border-color:#18d4ff;color:#18d4ff;box-shadow:0 0 10px #18d4ff55}
+#rTag .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#rTag .grp span{width:100%;font-size:13px;color:var(--dim);margin-top:4px}#rTag button{padding:7px 12px;min-height:40px}
 #rTag button.on{border-color:#2bff6a;color:#2bff6a;box-shadow:0 0 10px #2bff6a55}
 li.t .pl{border-color:#2b5bff;color:#18d4ff;box-shadow:0 0 10px #2b5bff55}
 li.t.playing{background:linear-gradient(90deg,#2b5bff22,#ff3df022,#2bff6a1a)}
@@ -111,7 +112,7 @@ a{color:#18d4ff}
 <section id="secR" hidden>
 <p class="sub">Radio live: hiturile pe care le știi, gratis și legal. Se ascultă live, nu se descarcă. Apasă ☆ ca să pui un post la favorite.</p>
 <div class="chips" id="rCountry"></div>
-<div class="chips" id="rTag"></div>
+<div id="rTag"></div>
 <div class="row"><input id="rq" placeholder="Caută post după nume (ex. Kiss, Europa FM, Ö3)"><button id="rFind">Caută</button></div>
 <div class="status" id="rst"></div>
 <h3 id="favH" hidden>Favorite</h3><ul id="rFav"></ul>
@@ -286,7 +287,16 @@ $("file").onchange=async e=>{
 };
 /* ---------- Radio ---------- */
 const COUNTRIES=[["România","RO"],["Austria","AT"],["Germania","DE"],["Italia","IT"],["Toată lumea",""]];
-const RTAGS=[["Cele mai ascultate",""],["Hituri","pop"],["Dance","dance"],["Manele","manele"],["Populară","populara"],["Anii '80","80s"],["Anii '90","90s"],["Rock","rock"],["Hip-hop","hip hop"],["Chill","chillout"],["Clasică","classical"]];
+const RGROUPS=[
+ ["Hituri",[["Cele mai ascultate",""],["Hituri / Pop","pop|top 40"],["Muzică românească","romanian"],["Petrecere","party"]]],
+ ["Tradițional",[["Manele","manele"],["Populară","folk|etno|populara"],["Balkan","balkan"]]],
+ ["Dance & Electronic",[["Dance","dance"],["House","house|deep house"],["Techno","techno"],["Trance","trance"],["Electronic","electronic"],["Drum & Bass","drum and bass"]]],
+ ["Rock & Metal",[["Rock","rock"],["Rock clasic","classic rock"],["Metal","metal"]]],
+ ["Urban",[["Hip-hop & Rap","hip hop|rap"],["R&B & Soul","rnb|soul"]]],
+ ["Retro",[["Anii '80","80s"],["Anii '90","90s"],["Anii 2000","2000s"],["Oldies","oldies"],["Disco","disco"]]],
+ ["Relax",[["Chill & Lounge","chillout|lounge"],["Ambient","ambient"],["Romantic","romantic|love"],["Jazz","jazz"],["Blues","blues"],["Clasică","classical"],["Instrumental","instrumental"]]],
+ ["Din lume",[["Latino","latin"],["Reggae","reggae"],["Country","country"]]],
+ ["Altele",[["Crăciun","christmas"],["Copii","children"]]]];
 const HOSTS=["de1.api.radio-browser.info","fi1.api.radio-browser.info","de2.api.radio-browser.info"];
 let rShown=100,rC="RO",rT="",stations=[],favs=[];
 try{favs=JSON.parse(localStorage.getItem("radioFav")||"[]")}catch(e){}
@@ -297,10 +307,13 @@ async function loadRadio(){
   $("rst").textContent="Încarc posturile...";$("rList").innerHTML="";
   const q=$("rq").value.trim();
   const p=new URLSearchParams({order:"clickcount",reverse:"true",limit:"1500",hidebroken:"true"});
-  if(rC)p.set("countrycode",rC);if(rT)p.set("tag",rT);if(q)p.set("name",q);
-  try{const {j}=await rApi("/json/stations/search?"+p);
+  if(rC)p.set("countrycode",rC);if(q)p.set("name",q);
+  try{const tags=rT?rT.split("|"):[""];
+    const parts=await Promise.all(tags.map(t=>{const pp=new URLSearchParams(p);if(t)pp.set("tag",t);return rApi("/json/stations/search?"+pp).then(r=>r.j).catch(()=>[])}));
+    const j=parts.flat().sort((a,b)=>b.clickcount-a.clickcount);
     const seen=new Set();stations=j.filter(x=>/^https:/.test(x.url_resolved||"")&&!seen.has(x.name.trim().toLowerCase())&&seen.add(x.name.trim().toLowerCase())).map(toSt);rShown=100;
-    $("rst").textContent=stations.length?stations.length+" posturi, ordonate după cât de ascultate sunt":"Niciun post găsit aici. Încearcă altă țară sau alt gen.";renderRadio();
+    $("rst").textContent=stations.length?stations.length+" posturi, ordonate după cât de ascultate sunt":"Niciun post găsit aici. Încearcă „Toată lumea” sau alt stil.";
+    if(stations.length&&stations.length<6&&rC)$("rst").textContent+=". Puține posturi în țara asta pe stilul ăsta: apasă „Toată lumea” pentru mai multe.";renderRadio();
   }catch(e){$("rst").textContent="Nu pot încărca lista de radiouri acum. Verifică internetul."}
 }
 function stRow(t,i,w){const f=favs.some(x=>x.id===t.id);const on=queue[qi]?.id===t.id&&!au.paused;
@@ -312,9 +325,9 @@ function renderRadio(){
   $("rList").innerHTML=stations.slice(0,rShown).map((t,i)=>stRow(t,i,"s")).join("")+(stations.length>rShown?`<li class="empty"><button id="rMore">Arată mai multe (${stations.length-rShown} rămase)</button></li>`:"");
 }
 $("rCountry").innerHTML=COUNTRIES.map(([n,v],i)=>`<button data-c="${v}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
-$("rTag").innerHTML=RTAGS.map(([n,v],i)=>`<button data-t="${esc(v)}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
+$("rTag").innerHTML=RGROUPS.map(([g,items],gi)=>`<div class="grp"><span>${esc(g)}</span>${items.map(([n,v],i)=>`<button data-t="${esc(v)}" class="${gi||i?"":"on"}">${esc(n)}</button>`).join("")}</div>`).join("");
 $("rCountry").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;rC=b.dataset.c;[...$("rCountry").children].forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
-$("rTag").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;rT=b.dataset.t;[...$("rTag").children].forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
+$("rTag").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;rT=b.dataset.t;$("rTag").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
 $("rFind").onclick=loadRadio;$("rq").onkeydown=e=>{if(e.key==="Enter")loadRadio()};
 $("secR").onclick=e=>{
   const p=e.target.closest("[data-rp]");
