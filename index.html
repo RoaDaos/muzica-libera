@@ -6,12 +6,13 @@
 <title>Ritmo</title>
 <meta name="claude:search" content="Ritmo: player de muzică liberă și radio live cu bibliotecă proprie. Descarcă automat piese Creative Commons din Internet Archive după gen.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?v=2">
-<meta name="theme-color" content="#ff4060">
+<link rel="icon" href="icon-192.png?v=3">
+<meta name="theme-color" content="#05060c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#101114;--panel:#1a1c21;--line:#2a2d34;--ink:#f1f1f3;--dim:#9a9ca5;--acc:#ff5a36;--ok:#3ccf8e}
+:root{color-scheme:dark;--bg:#05060c;--panel:#0e1020;--line:#20243d;--ink:#f2f3ff;--dim:#9aa0c3;--acc:#ff3df0;--ok:#2bff6a;
+--rgb:linear-gradient(90deg,#2b5bff,#18d4ff,#a24cff,#ff3df0,#ff2d3d,#ffd23f,#2bff6a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;padding-bottom:120px}
 button,input,select{font:inherit;color:inherit}
@@ -54,6 +55,25 @@ h3{font-size:18px;margin:18px 0 4px}.fav{color:var(--acc)}
 .note{color:var(--dim);font-size:13px;margin-top:24px}
 @media(max-width:600px){h1{font-size:32px}.pin{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* RGB, ca tastatura */
+body{background:radial-gradient(60vw 45vh at 0% 100%,#1636ff33,transparent 70%),radial-gradient(50vw 40vh at 50% 105%,#ff2d6f2b,transparent 70%),radial-gradient(55vw 45vh at 100% 90%,#1fff5a26,transparent 70%),radial-gradient(40vw 30vh at 50% -5%,#8a3cff22,transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+h1{background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:52px;letter-spacing:-.02em}
+header::after{content:"";display:block;height:3px;margin-top:14px;border-radius:2px;background:var(--rgb);box-shadow:0 0 18px #a24cff99}
+.pri{background:linear-gradient(90deg,#a24cff,#ff3df0,#ff2d3d);border:0;box-shadow:0 0 16px #ff3df066}
+.tabs button.on{background:var(--panel);color:var(--ink);border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--rgb) border-box;box-shadow:0 0 14px #18d4ff55}
+.chips button.on{border-color:#18d4ff;color:#18d4ff;box-shadow:0 0 10px #18d4ff55}
+#rTag button.on{border-color:#2bff6a;color:#2bff6a;box-shadow:0 0 10px #2bff6a55}
+li.t .pl{border-color:#2b5bff;color:#18d4ff;box-shadow:0 0 10px #2b5bff55}
+li.t.playing{background:linear-gradient(90deg,#2b5bff22,#ff3df022,#2bff6a1a)}
+.fav{color:#ffd23f!important;border-color:#ffd23f!important}
+.bar i{background:var(--rgb)}
+footer.player{background:#070814ee;backdrop-filter:blur(8px);border-top:0}
+footer.player::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rgb);background-size:200% 100%;box-shadow:0 0 20px #ff3df0aa,0 0 40px #18d4ff55;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+#seek{accent-color:#ff3df0}
+.ctl button.on{color:#2bff6a;border-color:#2bff6a}
+a{color:#18d4ff}
 </style>
 </head>
 <body>
