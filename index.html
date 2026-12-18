@@ -50,6 +50,7 @@ footer.player{position:fixed;left:0;right:0;bottom:0;background:#17191d;border-t
 .ctl button{padding:8px 12px}
 .ctl button.on{color:var(--acc);border-color:var(--acc)}
 #seek{width:100%;accent-color:var(--acc);min-height:20px;padding:0;border:0;background:none}
+h3{font-size:18px;margin:18px 0 4px}.fav{color:var(--acc)}
 .note{color:var(--dim);font-size:13px;margin-top:24px}
 @media(max-width:600px){h1{font-size:32px}.pin{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -66,6 +67,7 @@ footer.player{position:fixed;left:0;right:0;bottom:0;background:#17191d;border-t
 <button data-src="jamendo">Jamendo</button>
 <button data-src="ia">Internet Archive</button>
 <button data-src="wiki">Wikimedia</button>
+<button id="tabR">Radio live</button>
 <button id="tabB">Biblioteca mea (<span id="cnt">0</span>)</button>
 </div>
 
@@ -81,6 +83,16 @@ footer.player{position:fixed;left:0;right:0;bottom:0;background:#17191d;border-t
 <div class="status" id="st"></div>
 <div class="bar" id="bar"><i></i></div>
 <ul id="res"></ul>
+</section>
+
+<section id="secR" hidden>
+<p class="sub">Radio live: hiturile pe care le știi, gratis și legal. Se ascultă live, nu se descarcă. Apasă ☆ ca să pui un post la favorite.</p>
+<div class="chips" id="rCountry"></div>
+<div class="chips" id="rTag"></div>
+<div class="row"><input id="rq" placeholder="Caută post după nume (ex. Kiss, Europa FM, Ö3)"><button id="rFind">Caută</button></div>
+<div class="status" id="rst"></div>
+<h3 id="favH" hidden>Favorite</h3><ul id="rFav"></ul>
+<h3 id="allH">Posturi</h3><ul id="rList"></ul>
 </section>
 
 <section id="secB" hidden>
@@ -249,9 +261,53 @@ $("file").onchange=async e=>{
   }
   e.target.value="";renderLib();
 };
+/* ---------- Radio ---------- */
+const COUNTRIES=[["România","RO"],["Austria","AT"],["Germania","DE"],["Italia","IT"],["Toată lumea",""]];
+const RTAGS=[["Cele mai ascultate",""],["Hituri","pop"],["Dance","dance"],["Manele","manele"],["Populară","populara"],["Anii '80","80s"],["Anii '90","90s"],["Rock","rock"],["Hip-hop","hip hop"],["Chill","chillout"],["Clasică","classical"]];
+const HOSTS=["de1.api.radio-browser.info","fi1.api.radio-browser.info","de2.api.radio-browser.info"];
+let rC="RO",rT="",stations=[],favs=[];
+try{favs=JSON.parse(localStorage.getItem("radioFav")||"[]")}catch(e){}
+const saveFav=()=>{try{localStorage.setItem("radioFav",JSON.stringify(favs))}catch(e){}};
+async function rApi(path){for(const h of HOSTS){try{const r=await fetch("https://"+h+path,{signal:AbortSignal.timeout(12000)});if(r.ok)return {h,j:await r.json()}}catch(e){}}throw new Error("radio")}
+const toSt=x=>({id:"radio/"+x.stationuuid,uuid:x.stationuuid,title:x.name.trim(),artist:"Radio live · "+(x.country||"")+(x.tags?" · "+x.tags.split(",").slice(0,3).join(", "):""),url:x.url_resolved,live:true});
+async function loadRadio(){
+  $("rst").textContent="Încarc posturile...";$("rList").innerHTML="";
+  const q=$("rq").value.trim();
+  const p=new URLSearchParams({order:"clickcount",reverse:"true",limit:"80",hidebroken:"true"});
+  if(rC)p.set("countrycode",rC);if(rT)p.set("tag",rT);if(q)p.set("name",q);
+  try{const {j}=await rApi("/json/stations/search?"+p);
+    const seen=new Set();stations=j.filter(x=>/^https:/.test(x.url_resolved||"")&&!seen.has(x.name.trim().toLowerCase())&&seen.add(x.name.trim().toLowerCase())).slice(0,50).map(toSt);
+    $("rst").textContent=stations.length?stations.length+" posturi":"Niciun post găsit aici. Încearcă altă țară sau alt gen.";renderRadio();
+  }catch(e){$("rst").textContent="Nu pot încărca lista de radiouri acum. Verifică internetul."}
+}
+function stRow(t,i,w){const f=favs.some(x=>x.id===t.id);const on=queue[qi]?.id===t.id&&!au.paused;
+  return `<li class="t${queue[qi]?.id===t.id?" playing":""}"><button class="pl" data-rp="${i}" data-w="${w}" aria-label="Ascultă">${on?"⏸":"▶"}</button>
+  <div><div class="nm">${esc(t.title)}</div><div class="ar">${esc(t.artist)}</div></div>
+  <div class="act"><button data-rf="${i}" data-w="${w}" class="${f?"fav":""}" aria-label="Favorite">${f?"★":"☆"}</button></div></li>`}
+function renderRadio(){
+  $("favH").hidden=!favs.length;$("rFav").innerHTML=favs.map((t,i)=>stRow(t,i,"f")).join("");
+  $("rList").innerHTML=stations.map((t,i)=>stRow(t,i,"s")).join("");
+}
+$("rCountry").innerHTML=COUNTRIES.map(([n,v],i)=>`<button data-c="${v}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
+$("rTag").innerHTML=RTAGS.map(([n,v],i)=>`<button data-t="${esc(v)}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
+$("rCountry").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;rC=b.dataset.c;[...$("rCountry").children].forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
+$("rTag").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;rT=b.dataset.t;[...$("rTag").children].forEach(x=>x.classList.toggle("on",x===b));loadRadio()};
+$("rFind").onclick=loadRadio;$("rq").onkeydown=e=>{if(e.key==="Enter")loadRadio()};
+$("secR").onclick=e=>{
+  const p=e.target.closest("[data-rp]");
+  if(p){const list=p.dataset.w==="f"?favs:stations,t=list[+p.dataset.rp];
+    if(queue[qi]?.id===t.id){au.paused?au.play():au.pause();return}
+    queue=list.slice();play(+p.dataset.rp);rApi("/json/url/"+t.uuid).catch(()=>{});return}
+  const f=e.target.closest("[data-rf]");
+  if(f){const t=(f.dataset.w==="f"?favs:stations)[+f.dataset.rf];
+    favs=favs.some(x=>x.id===t.id)?favs.filter(x=>x.id!==t.id):[...favs,t];saveFav();renderRadio()}
+};
+let radioLoaded=false;
+
 const tabs=[...document.querySelectorAll(".tabs button")];
-function sw(b){tabs.forEach(x=>x.classList.toggle("on",x===b));const lib=b.id==="tabB";$("secD").hidden=lib;$("secB").hidden=!lib;
-  if(lib)renderLib();else{src=b.dataset.src;$("srcInfo").textContent=SRC[src];if(src==="wiki")document.querySelector('[data-g="classical"]').click();if(results.length){results=[];renderRes();setStatus("")}}}
+function sw(b){tabs.forEach(x=>x.classList.toggle("on",x===b));const lib=b.id==="tabB",rad=b.id==="tabR";$("secD").hidden=lib||rad;$("secB").hidden=!lib;$("secR").hidden=!rad;
+  if(rad){if(!radioLoaded){radioLoaded=true;loadRadio()}renderRadio()}
+  else if(lib)renderLib();else{src=b.dataset.src;$("srcInfo").textContent=SRC[src];if(src==="wiki")document.querySelector('[data-g="classical"]').click();if(results.length){results=[];renderRes();setStatus("")}}}
 tabs.forEach(b=>b.onclick=()=>sw(b));$("srcInfo").textContent=SRC.all;
 
 /* ---------- Player ---------- */
@@ -260,15 +316,15 @@ function play(i){
   if(!queue.length)return;qi=(i+queue.length)%queue.length;const t=queue[qi];
   if(curUrl&&curUrl.startsWith("blob:"))URL.revokeObjectURL(curUrl);
   curUrl=t.blob?URL.createObjectURL(t.blob):t.url;au.src=curUrl;
-  au.play().catch(()=>{});$("nowT").textContent=t.title;$("nowA").textContent=t.artist;renderRes();renderLib();
+  au.play().catch(()=>{});$("nowT").textContent=t.title;$("nowA").textContent=t.artist;$("seek").disabled=!!t.live;renderRes();renderLib();if(typeof renderRadio==="function")renderRadio();
 }
 function next(){if(!queue.length)return;play(shuffle?Math.floor(Math.random()*queue.length):qi+1)}
 $("next").onclick=next;$("prev").onclick=()=>au.currentTime>3?au.currentTime=0:play(qi-1);
 $("pp").onclick=()=>{if(!au.src){$("playAll").click();return}au.paused?au.play():au.pause()};
-au.onplay=()=>$("pp").textContent="⏸";au.onpause=()=>$("pp").textContent="▶";
+au.onplay=()=>{$("pp").textContent="⏸";renderRadio()};au.onpause=()=>{$("pp").textContent="▶";renderRadio()};
 au.onended=()=>repeat?(au.currentTime=0,au.play()):next();
-au.onerror=()=>{setStatus("Piesa asta nu merge, trec la următoarea.");setTimeout(next,800)};
-au.ontimeupdate=()=>{if(au.duration)$("seek").value=au.currentTime/au.duration*1000};
+au.onerror=()=>{if(queue[qi]?.live){$("rst").textContent="Postul „"+queue[qi].title+"” nu merge acum. Încearcă altul.";$("nowA").textContent="Nu merge acum";return}setStatus("Piesa asta nu merge, trec la următoarea.");setTimeout(next,800)};
+au.ontimeupdate=()=>{if(isFinite(au.duration)&&au.duration)$("seek").value=au.currentTime/au.duration*1000};
 $("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 $("shuf").onclick=()=>{shuffle=!shuffle;$("shuf").classList.toggle("on",shuffle)};
 $("rep").onclick=()=>{repeat=!repeat;$("rep").classList.toggle("on",repeat)};
