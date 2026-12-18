@@ -265,7 +265,7 @@ $("file").onchange=async e=>{
 const COUNTRIES=[["România","RO"],["Austria","AT"],["Germania","DE"],["Italia","IT"],["Toată lumea",""]];
 const RTAGS=[["Cele mai ascultate",""],["Hituri","pop"],["Dance","dance"],["Manele","manele"],["Populară","populara"],["Anii '80","80s"],["Anii '90","90s"],["Rock","rock"],["Hip-hop","hip hop"],["Chill","chillout"],["Clasică","classical"]];
 const HOSTS=["de1.api.radio-browser.info","fi1.api.radio-browser.info","de2.api.radio-browser.info"];
-let rC="RO",rT="",stations=[],favs=[];
+let rShown=100,rC="RO",rT="",stations=[],favs=[];
 try{favs=JSON.parse(localStorage.getItem("radioFav")||"[]")}catch(e){}
 const saveFav=()=>{try{localStorage.setItem("radioFav",JSON.stringify(favs))}catch(e){}};
 async function rApi(path){for(const h of HOSTS){try{const r=await fetch("https://"+h+path,{signal:AbortSignal.timeout(12000)});if(r.ok)return {h,j:await r.json()}}catch(e){}}throw new Error("radio")}
@@ -273,11 +273,11 @@ const toSt=x=>({id:"radio/"+x.stationuuid,uuid:x.stationuuid,title:x.name.trim()
 async function loadRadio(){
   $("rst").textContent="Încarc posturile...";$("rList").innerHTML="";
   const q=$("rq").value.trim();
-  const p=new URLSearchParams({order:"clickcount",reverse:"true",limit:"80",hidebroken:"true"});
+  const p=new URLSearchParams({order:"clickcount",reverse:"true",limit:"1500",hidebroken:"true"});
   if(rC)p.set("countrycode",rC);if(rT)p.set("tag",rT);if(q)p.set("name",q);
   try{const {j}=await rApi("/json/stations/search?"+p);
-    const seen=new Set();stations=j.filter(x=>/^https:/.test(x.url_resolved||"")&&!seen.has(x.name.trim().toLowerCase())&&seen.add(x.name.trim().toLowerCase())).slice(0,50).map(toSt);
-    $("rst").textContent=stations.length?stations.length+" posturi":"Niciun post găsit aici. Încearcă altă țară sau alt gen.";renderRadio();
+    const seen=new Set();stations=j.filter(x=>/^https:/.test(x.url_resolved||"")&&!seen.has(x.name.trim().toLowerCase())&&seen.add(x.name.trim().toLowerCase())).map(toSt);rShown=100;
+    $("rst").textContent=stations.length?stations.length+" posturi, ordonate după cât de ascultate sunt":"Niciun post găsit aici. Încearcă altă țară sau alt gen.";renderRadio();
   }catch(e){$("rst").textContent="Nu pot încărca lista de radiouri acum. Verifică internetul."}
 }
 function stRow(t,i,w){const f=favs.some(x=>x.id===t.id);const on=queue[qi]?.id===t.id&&!au.paused;
@@ -286,7 +286,7 @@ function stRow(t,i,w){const f=favs.some(x=>x.id===t.id);const on=queue[qi]?.id==
   <div class="act"><button data-rf="${i}" data-w="${w}" class="${f?"fav":""}" aria-label="Favorite">${f?"★":"☆"}</button></div></li>`}
 function renderRadio(){
   $("favH").hidden=!favs.length;$("rFav").innerHTML=favs.map((t,i)=>stRow(t,i,"f")).join("");
-  $("rList").innerHTML=stations.map((t,i)=>stRow(t,i,"s")).join("");
+  $("rList").innerHTML=stations.slice(0,rShown).map((t,i)=>stRow(t,i,"s")).join("")+(stations.length>rShown?`<li class="empty"><button id="rMore">Arată mai multe (${stations.length-rShown} rămase)</button></li>`:"");
 }
 $("rCountry").innerHTML=COUNTRIES.map(([n,v],i)=>`<button data-c="${v}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
 $("rTag").innerHTML=RTAGS.map(([n,v],i)=>`<button data-t="${esc(v)}" class="${i?"":"on"}">${esc(n)}</button>`).join("");
@@ -298,6 +298,7 @@ $("secR").onclick=e=>{
   if(p){const list=p.dataset.w==="f"?favs:stations,t=list[+p.dataset.rp];
     if(queue[qi]?.id===t.id){au.paused?au.play():au.pause();return}
     queue=list.slice();play(+p.dataset.rp);rApi("/json/url/"+t.uuid).catch(()=>{});return}
+  if(e.target.id==="rMore"){rShown+=100;renderRadio();return}
   const f=e.target.closest("[data-rf]");
   if(f){const t=(f.dataset.w==="f"?favs:stations)[+f.dataset.rf];
     favs=favs.some(x=>x.id===t.id)?favs.filter(x=>x.id!==t.id):[...favs,t];saveFav();renderRadio()}
